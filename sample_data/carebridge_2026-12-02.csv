@@ -1,0 +1,21 @@
+RefNo,PatID,DocID,DocNPI,DocName,CaseStatus
+CA-02-001,P1232,D100,9000000001,Dr. Ada Example,shipped
+CA-02-002,P1345,D101,9000000002,Dr. Ben Sample,benefits check
+CA-02-003,P1639,D103,9000000004,Dr. Dev Placeholder,enrolled
+CA-02-004,P1931,D103,9000000004,Dr. Dev Placeholder,approved
+CA-02-005,P1854,D100,9000000001,Dr. Ada Example,enrolled
+CA-02-006,,D103,9000000004,Dr. Dev Placeholder,benefits check
+CA-02-007,P1910,D103,9000000004,Dr. Dev Placeholder,benefits check
+CA-02-008,P1808,D900,9000000002,Dr. B. Sample,approved
+CA-02-009,P1820,D100,9000000001,Dr. Ada Example,shipped
+CA-02-010,P1411,D103,9000000004,Dr. Dev Placeholder,enrolled
+CA-02-011,P1174,D101,9000000002,Dr. Ben Sample,benefits check
+CA-02-012,P1154,D100,9000000001,Dr. Ada Example,shipped
+CA-02-013,P1626,D101,9000000002,Dr. Ben Sample,shipped
+CA-02-014,P1159,D102,9000000003,Dr. Cora Test,benefits check
+CA-02-015,P1014,D100,9000000001,Dr. Ada Example,enrolled
+CA-02-016,P1444,D101,9000000002,Dr. Ben Sample,benefits check
+CA-02-017,P1028,D101,9000000002,Dr. Ben Sample,approved
+CA-02-018,P1299,D101,9000000002,Dr. Ben Sample,benefits check
+CA-02-019,P1265,D102,9000000003,Dr. Cora Test,shipped
+CA-02-020,P1062,D101,9000000002,Dr. Ben Sample,approved

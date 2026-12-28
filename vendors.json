@@ -1,0 +1,18 @@
+{
+  "northpharm": {
+    "record_id": "record_id",
+    "patient_id": "patient_id",
+    "prescriber_id": "prescriber_id",
+    "prescriber_npi": "prescriber_npi",
+    "prescriber_name": "prescriber_name",
+    "status": "status"
+  },
+  "carebridge": {
+    "record_id": "RefNo",
+    "patient_id": "PatID",
+    "prescriber_id": "DocID",
+    "prescriber_npi": "DocNPI",
+    "prescriber_name": "DocName",
+    "status": "CaseStatus"
+  }
+}

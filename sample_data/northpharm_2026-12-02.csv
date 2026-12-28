@@ -1,0 +1,22 @@
+record_id,patient_id,prescriber_id,prescriber_npi,prescriber_name,status
+NO-02-001,P1588,D100,9000000001,Dr. Ada Example,approved
+NO-02-002,P1896,D103,9000000004,Dr. Dev Placeholder,approved
+NO-02-003,P1294,D103,9000000004,Dr. Dev Placeholder,enrolled
+NO-02-004,P1524,D100,9000000001,Dr. Ada Example,shipped
+NO-02-005,P1775,D101,9000000002,Dr. Ben Sample,approved
+NO-02-006,P1955,D101,9000000002,Dr. Ben Sample,shipped
+NO-02-007,P1040,D103,9000000004,Dr. Dev Placeholder,enrolled
+NO-02-008,P1348,D102,9000000003,Dr. Cora Test,approved
+NO-02-009,P1593,D103,9000000004,Dr. Dev Placeholder,shipped
+NO-02-010,P1860,D100,9000000001,Dr. Ada Example,enrolled
+NO-02-011,P1485,D102,9000000003,Dr. Cora Test,enrolled
+NO-02-012,P1748,D100,9000000001,Dr. Ada Example,approved
+NO-02-013,P1291,D103,9000000004,Dr. Dev Placeholder,shipped
+NO-02-014,P1023,D102,9000000003,Dr. Cora Test,shipped
+NO-02-015,P1172,D102,9000000003,Dr. Cora Test,enrolled
+NO-02-016,P1060,D103,9000000004,Dr. Dev Placeholder,benefits check
+NO-02-017,P1132,D102,9000000003,Dr. Cora Test,benefits check
+NO-02-018,P1400,D103,9000000004,Dr. Dev Placeholder,shipped
+NO-02-019,P1170,D100,9000000001,Dr. Ada Example,shipped
+NO-02-020,P1562,D103,9000000004,Dr. Dev Placeholder,approved
+NO-02-001,P1588,D100,9000000001,Dr. Ada Example,approved

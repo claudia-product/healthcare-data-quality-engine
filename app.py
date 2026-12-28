@@ -47,6 +47,18 @@ a.metric("Records checked", records)
 b.metric("Issues found", len(issues))
 c.metric("Waiting for review", len(waiting))
 
+st.subheader("Issues by vendor")
+
+vendor_counts = db.execute("""
+    SELECT vendor, COUNT(*) AS issue_count
+    FROM issues
+    WHERE still_present = 1
+    GROUP BY vendor
+    ORDER BY issue_count DESC
+""").fetchall()
+
+st.dataframe([dict(row) for row in vendor_counts])
+
 reviewer = st.text_input("Your name (needed to approve or reject)")
 show = st.radio("Show", ["Waiting", "Reviewed", "All"], horizontal=True)
 shown = [i for i in issues

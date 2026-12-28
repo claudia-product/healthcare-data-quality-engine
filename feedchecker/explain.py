@@ -6,6 +6,9 @@ import json
 import os
 
 TEMPLATES = {
+    "missing_npi": (
+        "A missing NPI may prevent reliable prescriber identification.",
+        "Ask the vendor to resend the affected records with verified prescriber NPIs. Do not guess the NPI."),
     "missing_patient_id": (
         "These records cannot be matched to a patient, so their case may stall.",
         "Ask the vendor to resend the listed lines with patient IDs. Do not guess the ID."),

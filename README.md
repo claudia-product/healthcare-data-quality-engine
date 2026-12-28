@@ -1,7 +1,7 @@
 # Healthcare feed checker
 
 A small tool that checks daily vendor files for a patient support program. It finds missing
-patient IDs, duplicate prescribers, repeated records and late files, explains each one in
+patient IDs, missing prescriber NPIs, duplicate prescribers, repeated records and late files, explains each one in
 plain English, and lets a person approve or reject the next step.
 
 This is a personal learning project. The customer, vendors and data are all made up.
@@ -14,7 +14,7 @@ Claude wrote this first version: the code, tests, sample data and documents.
 
 I am building these features on top of it myself:
 
-- [ ] A SQL check for records with no prescriber NPI
+- [x] A SQL check for records with no prescriber NPI
 - [ ] Issue counts by vendor on the web page
 - [ ] A third vendor with its own column names
 

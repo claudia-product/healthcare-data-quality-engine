@@ -106,3 +106,30 @@ def test_bad_claude_reply_keeps_the_template(db, text):
     assert not explain_with_claude(db, KEY, fake_claude(text))
     row = db.execute("SELECT written_by FROM issues WHERE issue_key = ?", (KEY,)).fetchone()
     assert row["written_by"] == "template"
+
+
+def test_missing_npi_is_detected_and_resolved(db):
+    key = "missing_npi:carebridge_2026-12-01.csv"
+
+    assert key not in keys(db)
+
+    db.execute(
+        "UPDATE records SET prescriber_npi = '' "
+        "WHERE file_name = 'carebridge_2026-12-01.csv' "
+        "AND line_number = 2"
+    )
+
+    run_checks(db, NOW)
+
+    assert key in keys(db)
+    assert decision(db, key) == "waiting"
+
+    db.execute(
+        "UPDATE records SET prescriber_npi = '9000000003' "
+        "WHERE file_name = 'carebridge_2026-12-01.csv' "
+        "AND line_number = 2"
+    )
+
+    run_checks(db, NOW)
+
+    assert key not in keys(db)

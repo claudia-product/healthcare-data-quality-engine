@@ -16,7 +16,7 @@ I am building these features on top of it myself:
 
 - [x] A SQL check for records with no prescriber NPI
 - [x] Issue counts by vendor on the web page
-- [ ] A third vendor with its own column names
+- [x] A third vendor with its own column names
 
 ## How it works
 

@@ -1,0 +1,4 @@
+CaseID,MemberID,ProviderID,ProviderNPI,ProviderName,EnrollmentStatus
+MA001,M9001,PR901,1234567893,Dr Test One,Active
+MA002,M9002,PR902,,Dr Test Two,Pending
+MA003,,PR903,1234567802,Dr Test Three,Active

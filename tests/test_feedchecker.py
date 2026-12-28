@@ -65,7 +65,7 @@ def test_file_with_wrong_columns_is_reported_and_others_still_load(folder):
     load_folder(db, folder)
     run_checks(db, NOW)
     assert "unreadable_file:carebridge_2026-12-04.csv" in keys(db)
-    assert db.execute("SELECT COUNT(*) FROM records").fetchone()[0] == 101
+    assert db.execute("SELECT COUNT(*) FROM records").fetchone()[0] == 161
 
 
 def test_decision_is_kept_when_files_are_checked_again(db, folder):
@@ -133,3 +133,25 @@ def test_missing_npi_is_detected_and_resolved(db):
     run_checks(db, NOW)
 
     assert key not in keys(db)
+
+def test_medaccess_vendor_integration(folder):
+    (folder / "medaccess_2026-12-01.csv").write_text(
+        "CaseID,MemberID,ProviderID,ProviderNPI,"
+        "ProviderName,EnrollmentStatus\n"
+        "MA-001,P1001,D001,9000000001,Dr. Sample,enrolled\n"
+    )
+
+    db = connect(":memory:")
+    load_folder(db, folder)
+
+    row = db.execute(
+        "SELECT * FROM records "
+        "WHERE vendor = 'medaccess' AND record_id = 'MA-001'"
+    ).fetchone()
+
+    assert row is not None
+    assert row["patient_id"] == "P1001"
+    assert row["prescriber_id"] == "D001"
+    assert row["prescriber_npi"] == "9000000001"
+    assert row["prescriber_name"] == "Dr. Sample"
+    assert row["status"] == "enrolled"

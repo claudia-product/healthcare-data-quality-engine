@@ -14,5 +14,13 @@
     "prescriber_npi": "DocNPI",
     "prescriber_name": "DocName",
     "status": "CaseStatus"
+  },
+  "medaccess": {
+    "record_id": "CaseID",
+    "patient_id": "MemberID",
+    "prescriber_id": "ProviderID",
+    "prescriber_npi": "ProviderNPI",
+    "prescriber_name": "ProviderName",
+    "status": "EnrollmentStatus"
   }
 }

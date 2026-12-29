@@ -21,8 +21,8 @@ LABELS = {
 SOURCES = {"template": "Rule-based", "Claude": "AI-assisted"}
 FOLDER = os.environ.get("FEED_FOLDER", Path(__file__).parent / "sample_data")
 
-st.set_page_config(page_title="Healthcare feed checker")
-st.title("Healthcare feed checker")
+st.set_page_config(page_title="Healthcare Data Quality Engine")
+st.title("Healthcare Data Quality Engine")
 st.caption("Demo with made-up data. Do not load real patient information.")
 
 db = connect(os.environ.get("FEED_DB", "feedchecker.db"))

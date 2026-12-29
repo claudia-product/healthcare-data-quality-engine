@@ -1,4 +1,4 @@
-# Healthcare feed checker
+# Healthcare Data Quality Engine
 
 A small tool that checks daily vendor files for a patient support program. It finds missing
 patient IDs, missing prescriber NPIs, duplicate prescribers, repeated records and late files, explains each one in

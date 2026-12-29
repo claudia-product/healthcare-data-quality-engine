@@ -1,0 +1,3 @@
+# Visitors see a general message if the app fails. Details go to the private server log only.
+[client]
+showErrorDetails = "none"

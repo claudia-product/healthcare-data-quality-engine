@@ -26,8 +26,9 @@ CREATE TABLE IF NOT EXISTS decisions (
 """
 
 
-def connect(path="feedchecker.db"):
-    db = sqlite3.connect(path)
+def connect(path="feedchecker.db", any_thread=False):
+    """any_thread is for a visitor's private database: Streamlit may use a new thread per click."""
+    db = sqlite3.connect(path, check_same_thread=not any_thread)
     db.row_factory = sqlite3.Row
     db.executescript(TABLES)
     reset_old_ai_text(db)

@@ -56,18 +56,24 @@ def invented_ids(text, facts):
     return set(re.findall(pattern, text)) - set(re.findall(pattern, facts))
 
 
-def explain_with_claude(db, issue_key, client=None):
-    """Return True if Claude's text was saved. Otherwise the template text stays."""
-    issue = db.execute("SELECT * FROM issues WHERE issue_key = ?", (issue_key,)).fetchone()
+def model_name():
+    return os.environ.get("CLAUDE_MODEL", "claude-haiku-5-5")
+
+
+def build_prompt(issue):
+    return PROMPT.format(check=issue["check_name"], summary=issue["summary"])
+
+
+def ask_claude(issue, client=None):
+    """Return Claude's (explanation, suggested fix), or None if the reply cannot be used."""
     try:
         if client is None:
             import anthropic
-            client = anthropic.Anthropic(timeout=30)
+            client = anthropic.Anthropic(timeout=30, max_retries=0)  # one click, one request
         reply = client.messages.create(
-            model=os.environ.get("CLAUDE_MODEL", "claude-haiku-5-5"),
+            model=model_name(),
             max_tokens=1000,
-            messages=[{"role": "user", "content": PROMPT.format(
-                check=issue["check_name"], summary=issue["summary"])}])
+            messages=[{"role": "user", "content": build_prompt(issue)}])
         text = "".join(part.text for part in reply.content if part.type == "text")
         answer = json.loads(text[text.index("{"):text.rindex("}") + 1])
         explanation, fix = answer["explanation"], answer["suggested_fix"]
@@ -76,9 +82,26 @@ def explain_with_claude(db, issue_key, client=None):
         if invented_ids(explanation + " " + fix, issue["summary"]):
             raise ValueError("Claude's reply included an ID that was not in the issue")
     except Exception as error:  # the page must keep working if the AI step fails
-        print(f"Claude step skipped: {error}")
-        return False
+        # Only the kind of error: its message could include request details.
+        print(f"Claude step skipped: {type(error).__name__}")
+        return None
+    return explanation, fix
+
+
+def save_ai_text(db, issue_key, answer):
     with db:
         db.execute("""UPDATE issues SET explanation = ?, suggested_fix = ?, written_by = 'Claude'
-                      WHERE issue_key = ?""", (explanation, fix, issue_key))
+                      WHERE issue_key = ?""", (*answer, issue_key))
+
+
+def explain_with_claude(db, issue_key, client=None):
+    """Return True if Claude's text was saved. Otherwise the template text stays.
+
+    This has no usage limits. The web page uses ai_limits.analyze instead.
+    """
+    issue = db.execute("SELECT * FROM issues WHERE issue_key = ?", (issue_key,)).fetchone()
+    answer = ask_claude(issue, client)
+    if not answer:
+        return False
+    save_ai_text(db, issue_key, answer)
     return True

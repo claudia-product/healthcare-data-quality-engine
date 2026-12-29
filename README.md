@@ -19,7 +19,10 @@ I am building these features on top of it myself:
 - [x] A third vendor with its own column names
 - [x] MedAccess integration using configurable schema mapping without modifying core ingestion logic
 
-All 38 automated tests pass.
+Claude also wrote the public demo safeguards described below, from my requirements and with my
+approval of the plan.
+
+All 74 automated tests pass.
 
 ## How it works
 
@@ -37,6 +40,26 @@ All 38 automated tests pass.
 - A reply containing a patient ID, prescriber ID or NPI that is not in the issue is not used.
 - Every recommendation asks for a verified correction from the vendor, and a person must approve it.
 - Approving records a decision. The tool never edits vendor files.
+
+## Public demo safeguards
+
+**Private visits.** Each visitor gets a private copy of the sample data in memory. Approvals,
+rejections and notes are never shown to other visitors. **Reset Demo** restores the original data
+and review status for that visitor only. Refreshing the page also starts again.
+
+**AI limits.** These cover requests to Claude, including ones that fail:
+
+| Limit | Default | Setting |
+|---|---|---|
+| Each session | 3 | `AI_LIMIT_PER_SESSION` |
+| All visitors, any 60 minutes | 10 | `AI_LIMIT_PER_HOUR` |
+| All visitors, any 24 hours | 25 | `AI_LIMIT_PER_DAY` |
+
+- An answer that passes the safety checks is saved and reused for every visitor, at no extra cost.
+- After a failed request, that issue waits 10 minutes before anyone can try it again.
+- At a limit, or if Claude is unavailable, the rule-based explanation stays.
+- Reset Demo does not restore AI requests. Setting a limit to 0 stops new requests.
+- The API key stays on the server. It is not shown on the page or written to the app's log.
 
 ## Run it
 
@@ -61,12 +84,19 @@ Then, on any system:
 For a quick list in the terminal instead, use `python run.py`.
 
 The Claude step is optional. To turn it on, set `ANTHROPIC_API_KEY` before starting the page.
-Never save the key in this folder's files. API use is billed separately.
+Never commit the key. On Streamlit Community Cloud, save it in the app's Secrets settings. API use
+is billed separately.
+
+To keep decisions between visits when running it yourself, set `FEED_DB` to a file name such as
+`feedchecker.db`. Everyone who opens that copy then shares the same decisions, and Reset Demo is
+hidden. Do not set it for a public demo.
 
 ## Known limits
 
 - There is no login, and reviewer names are typed in, not verified. Use it with made-up data only.
-- Decisions are stored in a local file. Many free hosts erase it when the app restarts.
+- In the public demo, decisions last only for the visit.
+- AI usage is counted in a local file (`ai_usage.db`). Many free hosts erase it when the app
+  restarts, which resets the limits. Set a spending limit in the Anthropic account as well.
 - If a fixed issue comes back exactly as before, it keeps its earlier decision.
 - It checks data quality only. It makes no clinical decisions.
 

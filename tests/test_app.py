@@ -22,6 +22,7 @@ def page(tmp_path, monkeypatch):
     make_sample_data.main(feeds)
     monkeypatch.setenv("FEED_FOLDER", str(feeds))
     monkeypatch.setenv("FEED_DB", str(tmp_path / "test.db"))
+    monkeypatch.setenv("AI_USAGE_DB", str(tmp_path / "usage.db"))
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     return AppTest.from_file(str(ROOT / "app.py"), default_timeout=30), tmp_path / "test.db"
 

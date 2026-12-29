@@ -49,6 +49,8 @@ def test_finds_every_planted_problem_and_nothing_else(db):
         "repeated_record:northpharm:NO-02-001",
         "late_file:northpharm_2026-12-02.csv",
         "late_file:carebridge_2026-12-03.csv",
+        "missing_npi:medaccess_2026-12-01.csv",
+        "missing_patient_id:medaccess_2026-12-01.csv",
     }
 
 
@@ -65,7 +67,7 @@ def test_file_with_wrong_columns_is_reported_and_others_still_load(folder):
     load_folder(db, folder)
     run_checks(db, NOW)
     assert "unreadable_file:carebridge_2026-12-04.csv" in keys(db)
-    assert db.execute("SELECT COUNT(*) FROM records").fetchone()[0] == 161
+    assert db.execute("SELECT COUNT(*) FROM records").fetchone()[0] == 104
 
 
 def test_decision_is_kept_when_files_are_checked_again(db, folder):

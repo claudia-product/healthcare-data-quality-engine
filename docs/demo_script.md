@@ -3,7 +3,7 @@
 **0:00 The problem.** "This patient support program gets daily files from two vendors. When a
 patient ID is missing or a file is late, a patient's case can stall."
 
-**0:20 The list.** Open the page. "It checked 101 records and found six issues across both vendors,
+**0:20 The list.** Open the page. "It checked 104 records and found eight issues across three vendors,
 even though they name their columns differently."
 
 **0:45 One issue.** Point to a missing patient ID. "It gives the file and line numbers, why it

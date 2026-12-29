@@ -12,11 +12,13 @@ from feedchecker.review import decide
 
 LABELS = {
     "missing_patient_id": "Missing patient ID",
+    "missing_npi": "Missing Prescriber NPI",
     "duplicate_prescriber": "Duplicate prescriber",
     "repeated_record": "Repeated record",
     "late_file": "Late or missing file",
     "unreadable_file": "Unreadable file",
 }
+SOURCES = {"template": "Rule-based", "Claude": "AI-assisted"}
 FOLDER = os.environ.get("FEED_FOLDER", Path(__file__).parent / "sample_data")
 
 st.set_page_config(page_title="Healthcare feed checker")
@@ -63,6 +65,8 @@ reviewer = st.text_input("Your name (needed to approve or reject)")
 show = st.radio("Show", ["Waiting", "Reviewed", "All"], horizontal=True)
 shown = [i for i in issues
          if show == "All" or (i["decision"] == "waiting") == (show == "Waiting")]
+st.caption("Every next step is a suggestion that a person must approve. Corrections come from the "
+           "vendor. Never edit source records or guess an ID.")
 if not shown:
     st.info("Nothing to show here.")
 
@@ -73,7 +77,8 @@ for issue in shown:
         st.text(issue["summary"])
         st.text("Why it matters: " + issue["explanation"])
         st.text("Suggested next step: " + issue["suggested_fix"])
-        st.caption(f"Written by: {issue['written_by']} · Decision: {issue['decision']}")
+        source = SOURCES.get(issue["written_by"], issue["written_by"])
+        st.caption(f"Explanation source: {source} · Decision: {issue['decision']}")
         if issue["decision"] != "waiting":
             continue
         note = st.text_input("Note (optional)", key="note" + key)
@@ -86,7 +91,7 @@ for issue in shown:
             decide(db, key, "rejected", reviewer, note)
             st.rerun()
         if os.environ.get("ANTHROPIC_API_KEY") and issue["written_by"] != "Claude":
-            if ai.button("Explain with Claude", key="ai" + key):
+            if ai.button("Generate AI analysis", key="ai" + key):
                 if explain_with_claude(db, key):
                     st.rerun()
                 st.warning("Claude could not answer, so the standard text is still shown.")

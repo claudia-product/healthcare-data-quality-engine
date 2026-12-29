@@ -19,7 +19,7 @@ I am building these features on top of it myself:
 - [x] A third vendor with its own column names
 - [x] MedAccess integration using configurable schema mapping without modifying core ingestion logic
 
-All 13 automated tests pass.
+All 36 automated tests pass.
 
 ## How it works
 
@@ -34,6 +34,8 @@ All 13 automated tests pass.
 - It is sent the issue summary only: file names, line numbers, record IDs, and prescriber IDs
   and NPIs. It is never sent patient IDs.
 - If Claude is unavailable or replies badly, the standard explanation stays.
+- A reply containing a patient ID, prescriber ID or NPI that is not in the issue is not used.
+- Every recommendation asks for a verified correction from the vendor, and a person must approve it.
 - Approving records a decision. The tool never edits vendor files.
 
 ## Run it

@@ -4,6 +4,7 @@ Claude only writes text. It cannot change data or approve anything.
 """
 import json
 import os
+import re
 
 TEMPLATES = {
     "missing_npi": (
@@ -11,20 +12,26 @@ TEMPLATES = {
         "Ask the vendor to resend the affected records with verified prescriber NPIs. Do not guess the NPI."),
     "missing_patient_id": (
         "These records cannot be matched to a patient, so their case may stall.",
-        "Ask the vendor to resend the listed lines with patient IDs. Do not guess the ID."),
+        "Ask the vendor to resend the listed lines with verified patient IDs. Do not guess the ID."),
     "duplicate_prescriber": (
         "One prescriber seems to be set up more than once, which can split their patients' history.",
-        "Ask the data owner which ID to keep, then merge the others into it."),
+        "Ask the vendor to confirm the correct prescriber ID and resend the affected records. "
+        "Do not merge or edit source records directly."),
     "repeated_record": (
         "The vendor sent the same record more than once, so counts may be too high.",
-        "Confirm the copies match, keep one, and tell the vendor."),
+        "Ask the vendor to verify which record is correct and send a corrected file. "
+        "Do not delete or edit source records directly."),
     "late_file": (
         "Staff may be working from old information until this file is in.",
-        "Contact the vendor for a cause and a new arrival time."),
+        "Ask the vendor to confirm the cause and when the complete file will arrive or did arrive."),
     "unreadable_file": (
         "Nothing from this file was loaded, so its records are missing from every check.",
-        "Compare the file's columns with vendors.json, then fix the mapping or ask for a new file."),
+        "Ask the vendor to confirm the file's format. Then update the mapping in vendors.json or "
+        "request a corrected file. Do not edit the vendor's file directly."),
 }
+DEFAULT = (
+    "This check found a problem.",
+    "Ask the vendor to verify the affected records. Do not edit source records directly.")
 
 PROMPT = """You help an operations team at a patient support program understand data problems.
 
@@ -33,8 +40,20 @@ What was found: {summary}
 
 Reply with only a JSON object with two text fields:
 "explanation": why this matters to the team, in one or two plain sentences.
-"suggested_fix": one next step for a person to take.
-Use only the facts above. Do not guess the cause or any missing ID."""
+"suggested_fix": one next step for a person to take to get a verified correction from the vendor.
+
+Rules:
+- Use only the facts above. Do not guess the cause.
+- Recommend that the vendor confirm the problem and send a corrected file or record.
+- Never recommend editing, merging or deleting source records directly.
+- This is only a suggestion. A person must approve it, so never say it is approved or done.
+- Never guess, infer or make up a patient ID or prescriber NPI, or suggest that anyone else do so."""
+
+
+def invented_ids(text, facts):
+    """IDs in the text, such as P1234 or a 10-digit NPI, that are not in the facts."""
+    pattern = r"\b(?:\d{10}|[A-Z]{1,3}\d{3,})\b"
+    return set(re.findall(pattern, text)) - set(re.findall(pattern, facts))
 
 
 def explain_with_claude(db, issue_key, client=None):
@@ -54,6 +73,8 @@ def explain_with_claude(db, issue_key, client=None):
         explanation, fix = answer["explanation"], answer["suggested_fix"]
         if not all(isinstance(x, str) and x.strip() for x in (explanation, fix)):
             raise ValueError("Claude's reply was missing text")
+        if invented_ids(explanation + " " + fix, issue["summary"]):
+            raise ValueError("Claude's reply included an ID that was not in the issue")
     except Exception as error:  # the page must keep working if the AI step fails
         print(f"Claude step skipped: {error}")
         return False

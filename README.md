@@ -19,7 +19,7 @@ I am building these features on top of it myself:
 - [x] A third vendor with its own column names
 - [x] MedAccess integration using configurable schema mapping without modifying core ingestion logic
 
-All 36 automated tests pass.
+All 38 automated tests pass.
 
 ## How it works
 

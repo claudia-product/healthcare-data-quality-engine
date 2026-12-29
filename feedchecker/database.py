@@ -1,6 +1,8 @@
 """Open the SQLite database and create its tables."""
 import sqlite3
 
+from .explain import DEFAULT, TEMPLATES
+
 TABLES = """
 CREATE TABLE IF NOT EXISTS records (
     vendor TEXT, file_name TEXT, line_number INTEGER,
@@ -28,4 +30,26 @@ def connect(path="feedchecker.db"):
     db = sqlite3.connect(path)
     db.row_factory = sqlite3.Row
     db.executescript(TABLES)
+    reset_old_ai_text(db)
     return db
+
+
+def reset_old_ai_text(db):
+    """One-time migration: put unreviewed AI text back to the rule-based text.
+
+    AI text saved before the safety rules may contradict them. SQLite's user_version number
+    records that this has run, so AI text generated afterwards is never reset.
+    """
+    if db.execute("PRAGMA user_version").fetchone()[0] >= 1:
+        return
+    with db:  # save everything, or nothing if something fails
+        db.execute("BEGIN IMMEDIATE")  # only one session can run this at a time
+        if db.execute("PRAGMA user_version").fetchone()[0] >= 1:
+            return  # another session finished it while this one waited
+        old = db.execute("""SELECT issue_key, check_name FROM issues
+                            WHERE written_by = 'Claude' AND decision = 'waiting'""").fetchall()
+        for issue in old:
+            explanation, fix = TEMPLATES.get(issue["check_name"], DEFAULT)
+            db.execute("""UPDATE issues SET explanation = ?, suggested_fix = ?, written_by = 'template'
+                          WHERE issue_key = ?""", (explanation, fix, issue["issue_key"]))
+        db.execute("PRAGMA user_version = 1")
